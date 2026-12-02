@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>기계·생산 현장 단위 변환 계산기</title>
+<style>
+:root{--navy:#14283f;--blue:#1769aa;--blue2:#eaf3fb;--ink:#1d2937;--muted:#687789;--line:#dce4ec;--bg:#f3f6f9;--white:#fff;--green:#16845b;--panel:#fff;--field:#fff;--soft:#f6f9fc;--side:#f8fafc;--result-bg:linear-gradient(135deg,#eef6fd,#f6faff);--result-border:#d7e8f7}
+:root[data-theme="dark"]{--ink:#e8eef5;--muted:#aab8c7;--line:#39495a;--bg:#111923;--white:#1b2734;--panel:#1b2734;--field:#243242;--soft:#29394a;--side:#202e3d;--blue2:#30465b;--result-bg:linear-gradient(135deg,#20364b,#25384b);--result-border:#3b5872}
+:root[data-theme="dark"] header{background:linear-gradient(120deg,#0b1724,#163b59)}
+:root[data-theme="dark"] select,:root[data-theme="dark"] input{background:var(--field);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .swap,:root[data-theme="dark"] .secondary{background:var(--soft);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .result-value{color:#8fcaff}
+:root[data-theme="dark"] .result-title,:root[data-theme="dark"] .result-sub,:root[data-theme="dark"] .side-card p{color:var(--muted)}
+:root[data-theme="dark"] .copy{background:var(--soft);color:#a9d7ff;border-color:#526b82}
+:root[data-theme="dark"] .field-label,:root[data-theme="dark"] .factor{color:var(--muted)}
+:root[data-theme="dark"] .factor strong{color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#12263d,#1c527d);color:white;padding:30px 22px 26px} .head{max-width:980px;margin:auto;position:relative;padding-right:130px}
+.theme-toggle{position:absolute;right:0;top:0;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.theme-toggle:hover{background:rgba(255,255,255,.22)} .tag{font-size:12px;letter-spacing:1.5px;color:#b8d8f2;font-weight:700}h1{font-size:27px;margin:9px 0 8px}header p{margin:0;color:#d6e4f0;font-size:14px;line-height:1.6}
+main{max-width:980px;margin:26px auto;padding:0 18px 36px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:23px;box-shadow:0 5px 18px rgba(22,42,62,.045)}.panel h2{font-size:17px;margin:0 0 18px}.field-label{display:block;font-size:13px;font-weight:700;color:#536477;margin:15px 0 8px}select,input{width:100%;height:47px;border:1px solid #cbd6e1;border-radius:9px;background:var(--field);padding:0 12px;font-size:15px;color:var(--ink);outline:none}select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}.convert-row{display:grid;grid-template-columns:1fr 48px 1fr;gap:10px;align-items:end}.swap{height:47px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--blue);font-size:22px;cursor:pointer}.swap:hover{background:var(--blue2)}.actions{display:flex;gap:9px;margin-top:17px}.btn{border:0;border-radius:9px;padding:12px 17px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white;flex:1}.primary:hover{background:#10578f}.secondary{background:var(--soft);color:var(--ink)}.result{margin-top:20px;padding:19px;border-radius:12px;background:var(--result-bg);border:1px solid var(--result-border)}.result-title{font-size:12px;color:#5b7188;font-weight:700}.result-value{font-size:clamp(23px,4vw,32px);font-weight:800;color:#145b91;margin:8px 0;overflow-wrap:anywhere}.result-sub{font-size:13px;color:#617286;line-height:1.6}.copy{margin-top:12px;border:1px solid #b8d2e8;color:#145b91;background:var(--field);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.side-card{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}.side-card h3{font-size:14px;margin:0 0 10px}.side-card p{font-size:13px;color:#58697b;line-height:1.65;margin:0}.factor{font-size:13px;line-height:1.9;color:#536477}.factor strong{color:#20364c}.hint{font-size:12px;color:#7b8998;margin-top:14px;line-height:1.6}.footer{text-align:center;color:#8a97a5;font-size:12px;margin-top:18px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}header{padding:25px 18px}.head{padding-right:0;padding-top:42px}.theme-toggle{top:0;right:0}h1{font-size:22px}.panel{padding:19px}.convert-row{grid-template-columns:1fr 42px 1fr;gap:7px}select,input{font-size:14px;padding:0 8px}}
+</style>
+</head>
+<body>
+<header><div class="head"><button class="theme-toggle" id="themeToggle" type="button" aria-label="테마 전환">🌙 다크모드</button><div class="tag">MACHINE & PRODUCTION TOOL</div><h1>기계·생산 현장 단위 변환 계산기</h1><p>현장에서 자주 사용하는 힘, 질량, 길이, 압력 등 다양한 단위를 빠르고 간편하게 변환할 수 있습니다.</p></div></header>
+<main>
+<div class="layout">
+<section class="panel">
+<h2>단위 변환</h2>
+<label class="field-label" for="category">변환 종류</label>
+<select id="category"></select>
+<div class="convert-row">
+<div><label class="field-label" for="fromUnit">변환 전 단위</label><select id="fromUnit"></select></div>
+<button class="swap" id="swap" title="단위 바꾸기" aria-label="단위 바꾸기">⇄</button>
+<div><label class="field-label" for="toUnit">변환 후 단위</label><select id="toUnit"></select></div>
+</div>
+<label class="field-label" for="amount">변환할 값</label>
+<input id="amount" type="number" step="any" value="1" placeholder="숫자를 입력하세요" />
+<div class="actions"><button class="btn primary" id="calculate">변환하기</button><button class="btn secondary" id="reset">초기화</button></div>
+<div class="result" aria-live="polite"><div class="result-title">변환 결과</div><div class="result-value" id="result">9.80665 N</div><div class="result-sub" id="equation">1 kgf = 9.80665 N</div><button class="copy" id="copy">결과 복사</button></div>
+<div class="hint">※ 변환값은 표시된 환산 계수를 기준으로 계산하며, 반올림으로 인해 마지막 자릿수에 차이가 있을 수 있습니다.</div>
+</section>
+<aside class="panel">
+<h2>단위 변환 참고</h2>
+<div class="side-card"><h3>힘(Force)</h3><div class="factor"><strong>1 kgf</strong> = 9.80665 N<br><strong>1 lbf</strong> = 4.44822 N<br><strong>1 kN</strong> = 1,000 N</div></div>
+<div class="side-card"><h3>압력(Pressure)</h3><div class="factor"><strong>1 bar</strong> = 100,000 Pa<br><strong>1 atm</strong> = 101,325 Pa<br><strong>1 psi</strong> ≈ 6,894.76 Pa</div></div>
+<div class="side-card"><h3>활용 안내</h3><p>하중 및 힘 계산, 설비 압력 확인, 치수 환산, 유량 및 동력 단위 확인 등 기계·생산 현장의 기초 계산에 활용할 수 있습니다.</p></div>
+<div class="side-card"><h3>사용 방법</h3><p>① 변환 종류 선택<br>② 변환 전·후 단위 선택<br>③ 숫자 입력 후 결과 확인<br>④ 필요하면 결과 복사</p></div>
+</aside>
+</div>
+<div class="footer">기계공학과 · 기계인공지능활용 · 단위 변환 계산 웹페이지</div>
+</main>
+<script>
+const units={
+ '힘':{base:'N',items:{'N':1,'kN':1000,'kgf':9.80665,'lbf':4.44822}},
+ '질량':{base:'kg',items:{'mg':0.000001,'g':0.001,'kg':1,'t':1000,'lb':0.4536,'slug':14.594}},
+ '길이':{base:'m',items:{'mm':0.001,'cm':0.01,'m':1,'km':1000,'inch (in)':0.0254,'ft':0.3048,'yard (yd)':0.9144,'mile (mi)':1609.344}},
+ '면적':{base:'m²',items:{'mm²':0.000001,'cm²':0.0001,'m²':1,'ft²':0.09290304,'in²':0.00064516}},
+ '압력':{base:'Pa',items:{'Pa':1,'kPa':1000,'MPa':1000000,'bar':100000,'atm':101325,'psi (lbf/in²)':6894.76,'psf (lbf/ft²)':47.88}},
+ '속도':{base:'m/s',items:{'m/s':1,'km/h':0.2777777778,'ft/s':0.3048,'mph':0.44704,'knot':0.514444}},
+ '부피':{base:'m³',items:{'mL':0.000001,'L':0.001,'m³':1,'ft³':0.0283168,'US gal':0.0037854}},
+ '유량':{base:'m³/s',items:{'m³/s':1,'L/s':0.001,'L/min':0.0000166667,'US gal/min':0.00006309}},
+ '동력':{base:'W',items:{'W':1,'kW':1000,'hp':745.7}},
+ '에너지':{base:'J',items:{'J':1,'kJ':1000,'cal':4.184,'kcal':4184,'Btu':1055.06,'ft·lbf':1.35582}},
+ '온도':{base:'°C',items:{'°C':1,'°F':1,'K':1}}
+};
+const category=document.getElementById('category'),from=document.getElementById('fromUnit'),to=document.getElementById('toUnit'),amount=document.getElementById('amount'),result=document.getElementById('result'),equation=document.getElementById('equation');
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  themeToggle.textContent=theme==='dark'?'☀️ 화이트모드':'🌙 다크모드';
+  themeToggle.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+  try{localStorage.setItem('unitConverterTheme',theme);}catch(e){}
+}
+let savedTheme='light';
+try{savedTheme=localStorage.getItem('unitConverterTheme')||'light';}catch(e){}
+applyTheme(savedTheme==='dark'?'dark':'light');
+themeToggle.addEventListener('click',()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+function fillCategories(){Object.keys(units).forEach(k=>category.add(new Option(k,k)));category.value='힘';fillUnits();}
+function fillUnits(){const data=units[category.value].items;from.innerHTML='';to.innerHTML='';Object.keys(data).forEach(k=>{from.add(new Option(k,k));to.add(new Option(k,k));});from.selectedIndex=Object.keys(data).indexOf(category.value==='힘'?'kgf':Object.keys(data)[0]);to.selectedIndex=Object.keys(data).indexOf(category.value==='힘'?'N':Object.keys(data)[1]||Object.keys(data)[0]);convert();}
+function fmt(n){if(!Number.isFinite(n))return '계산할 수 없습니다';if(n===0)return '0';return Number(n.toPrecision(9)).toLocaleString('ko-KR',{maximumFractionDigits:9});}
+function convert(){const v=Number(amount.value);if(amount.value.trim()===''||!Number.isFinite(v)){result.textContent='값을 입력하세요';equation.textContent='숫자를 입력하면 변환 결과가 표시됩니다.';return;}
+let out;if(category.value==='온도'){const a=from.value,b=to.value;let c=v;if(a==='°F')c=(v-32)*5/9;else if(a==='K')c=v-273.15;if(b==='°F')out=c*9/5+32;else if(b==='K')out=c+273.15;else out=c;}else{const data=units[category.value].items;out=v*data[from.value]/data[to.value];}
+result.textContent=fmt(out)+' '+to.value;equation.textContent=`${fmt(v)} ${from.value} = ${fmt(out)} ${to.value}`;}
+document.getElementById('calculate').addEventListener('click',convert);amount.addEventListener('input',convert);from.addEventListener('change',convert);to.addEventListener('change',convert);category.addEventListener('change',fillUnits);
+document.getElementById('swap').addEventListener('click',()=>{const a=from.value;from.value=to.value;to.value=a;convert();});
+document.getElementById('reset').addEventListener('click',()=>{amount.value='1';category.value='힘';fillUnits();});
+document.getElementById('copy').addEventListener('click',async()=>{const text=result.textContent;try{await navigator.clipboard.writeText(text);document.getElementById('copy').textContent='복사 완료!';setTimeout(()=>document.getElementById('copy').textContent='결과 복사',1300);}catch(e){document.getElementById('copy').textContent='복사할 수 없음';}});
+fillCategories();
+</script>
+</body>
+</html>
